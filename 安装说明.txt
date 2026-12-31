@@ -1,0 +1,16 @@
+家庭存款与买房规划｜iPhone PWA 安装包
+
+文件：
+- index.html：V6 计算器的 iPhone/PWA 版本
+- manifest.webmanifest：主屏幕 App 配置
+- sw.js：离线缓存
+- icons/：App 图标
+
+重要：
+1. PWA 必须部署在 HTTPS 网站才能在 iPhone Safari 安装；不能直接从 Files 打开 index.html 就获得完整 PWA 能力。
+2. 部署后，iPhone 使用 Safari 打开网址，点「分享」→「添加到主屏幕」，并选择「作为 Web App 打开」（若出现该选项）。
+3. 家庭数据保存在该 iPhone 上 Safari/Web App 的本地 localStorage，不会由本程序主动上传服务器。不要清除网站数据；建议定期点「导出数据备份」，把 JSON 备份保存在安全位置。
+4. 需要恢复时点「导入数据备份」。导入会覆盖当前设备保存的数据。
+5. 若要换 iPhone，请先导出备份，再在新手机安装后导入。
+6. 本版本离线缓存网页及图标；首次必须联网打开一次完成缓存。之后可离线使用已缓存的计算器。
+7. 这是个人使用的 Web App，不是 App Store 原生应用。

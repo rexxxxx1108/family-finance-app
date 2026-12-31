@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>家庭存款与买房规划</title>
+<meta name="theme-color" content="#2457d6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="家庭财务规划">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+<style>
+:root{--ink:#172033;--muted:#667085;--line:#e5e9f0;--bg:#f5f7fb;--blue:#2457d6;--soft:#edf3ff;--green:#087a50}
+*{box-sizing:border-box}body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,"Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:28px auto;padding:0 16px}.shell{background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px;box-shadow:0 8px 30px #1720330a}
+h1{font-size:27px;margin:0 0 8px}.lead{color:var(--muted);margin:0;line-height:1.6}.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:23px 0}.tab{border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px 10px;color:#344054;font-size:14px;font-weight:700;cursor:pointer}.tab.active{background:var(--soft);border-color:#a9c2ff;color:#1748b5}
+.panel{display:none}.panel.active{display:block}.section{font-size:18px;margin:24px 0 13px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+input,select{width:100%;border:1px solid #cfd6e1;border-radius:10px;padding:11px 12px;font-size:15px;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #c5d7ff;border-color:#7199ef}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin:15px 0}.card{border:1px solid var(--line);border-radius:13px;background:#fafbfc;padding:15px;min-width:0}.k{font-size:12px;color:var(--muted);line-height:1.45}.v{font-size:23px;font-weight:750;margin-top:9px;overflow-wrap:anywhere}.card.main{background:#f0f7ff;border-color:#c9ddff}.card.main .v{color:#1748b5}.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:white;font-weight:650;cursor:pointer}.btn.secondary{background:#eef1f6;color:#344054}.btn.danger{background:#fff0f0;color:#b42318}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:13px;min-width:580px}th,td{padding:11px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}th{background:#f8fafc;color:var(--muted)}tr:last-child td{border-bottom:0}.note{font-size:12px;line-height:1.65;color:#694d12;background:#fffaeb;border:1px solid #f4dfaa;border-radius:11px;padding:12px;margin-top:14px}.muted{color:var(--muted)}.member{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}.memberhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.small{font-size:12px;color:var(--muted)}.divider{height:1px;background:var(--line);margin:24px 0}canvas{width:100%;height:300px;border:1px solid var(--line);border-radius:12px;margin-top:12px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.wrap{margin:10px auto;padding:0 8px}.shell{padding:15px}.grid,.grid.two{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(2,1fr);gap:5px}.tab{font-size:12px;padding:11px 5px}.v{font-size:19px}.cards{gap:8px}.card{padding:12px}}
+</style></head>
+<body><div class="wrap"><main class="shell">
+<h1>家庭存款与买房规划</h1><p class="lead">家庭现金、CPF OA、储蓄预测及买房目标统一管理。金额以 SGD 计算，资料保存在当前浏览器。</p>
+
+<div class="actions" style="margin-top:16px">
+<button class="btn secondary" id="exportBackup" type="button">导出数据备份</button>
+<button class="btn secondary" id="importBackupBtn" type="button">导入数据备份</button>
+<input id="importBackupFile" type="file" accept="application/json,.json" style="display:none">
+<span class="small" id="backupStatus" aria-live="polite">资料只保存在本机浏览器</span>
+</div>
+<nav class="tabs">
+<button class="tab active" data-tab="p1">① 存款记录</button><button class="tab" data-tab="p2">② 储蓄与买房规划</button><button class="tab" data-tab="p3">③ 家庭成员</button>
+</nav>
+<section class="panel active" id="p1">
+<h2 class="section">当前家庭资金</h2>
+<div class="grid two"><div class="field"><label>当前家庭现金存款（S$）</label><input id="cashNow" type="number" min="0" value="0"></div><div id="oaInputs" class="grid two"></div></div>
+<div class="cards"><div class="card"><div class="k">现金余额</div><div class="v" id="cashBalance">S$0</div></div><div class="card"><div class="k">家庭 CPF OA 合计</div><div class="v" id="oaBalance">S$0</div></div><div class="card main"><div class="k">家庭总存款（现金 + OA）</div><div class="v" id="totalBalance">S$0</div></div></div>
+<h2 class="section">新增存款</h2>
+<div class="grid"><div class="field"><label>日期</label><input id="txDate" type="date"></div><div class="field"><label>存入账户</label><select id="txAccount"><option value="cash">现金存款</option><option value="oa">CPF OA</option></select></div><div class="field"><label>家庭成员</label><select id="txMember"></select></div><div class="field"><label>金额（S$）</label><input id="txAmount" type="number" min="0" placeholder="例如 1000"></div><div class="field"><label>备注</label><input id="txNote" placeholder="例如 每月转入储蓄"></div></div>
+<div class="actions"><button class="btn" id="addTx">添加存款</button></div>
+<h2 class="section">存款明细</h2><div class="tablewrap"><table><thead><tr><th>日期</th><th>成员</th><th>账户</th><th>金额</th><th>备注</th><th>操作</th></tr></thead><tbody id="txRows"><tr><td colspan="6" class="muted">暂无记录</td></tr></tbody></table></div>
+<p class="small">初始现金余额为家庭合计；CPF OA 按成员分别记录。新增存款可指定成员，OA 存款仅适用于 PR 成员。</p>
+</section>
+<section class="panel" id="p2">
+<h2 class="section">储蓄增长预测</h2>
+<div class="grid two"><div class="field"><label>起始月份</label><input id="forecastStart" type="month" value="2027-01"></div><div class="field"><label>结束月份</label><input id="forecastEnd" type="month" value="2030-12"></div></div>
+<p class="small">现金按成员每月储蓄计划及奖金计算；CPF OA 根据板块③的基本工资、出生日期、PR 生效日期和缴纳方案逐月自动计算。外国人不会计入 CPF。</p>
+<div class="cards"><div class="card"><div class="k">预测期末现金</div><div class="v" id="projectCash">S$0</div></div><div class="card"><div class="k">预测期末 CPF OA</div><div class="v" id="projectOA">S$0</div></div><div class="card main"><div class="k">预测期末家庭总金额</div><div class="v" id="projectTotal">S$0</div></div><div class="card"><div class="k">预测期间新增总储蓄</div><div class="v" id="projectAdded">S$0</div></div></div>
+<h2 class="section">资金增长趋势</h2><canvas id="growthChart" width="1000" height="320"></canvas><p class="small" id="forecastSummary"></p>
+<div class="divider"></div>
+<h2 class="section">买房预算与时间预测</h2>
+<div class="grid"><div class="field"><label>目标房价（S$）</label><input id="price" type="number" min="0" value="1200000"></div><div class="field"><label>银行贷款比例 LTV（%）</label><input id="ltv" type="number" min="0" max="75" value="75"></div><div class="field"><label>买家身份 / ABSD</label><select id="buyer"><option value="pr1">PR 首套住宅（5%）</option><option value="sc1">公民首套住宅（0%）</option><option value="pr2">PR 第二套住宅（30%）</option><option value="sc2">公民第二套住宅（20%）</option><option value="pr3">PR 第三套及以上（35%）</option><option value="sc3">公民第三套及以上（30%）</option><option value="foreigner">外国人（60%）</option></select></div><div class="field"><label>装修预算（S$）</label><input id="reno" type="number" min="0" value="50000"></div><div class="field"><label>律师及其他费用（S$）</label><input id="legal" type="number" min="0" value="5000"></div><div class="field"><label>纳入买房的 CPF OA（S$，留空则按预测 OA）</label><input id="oaUsable" type="number" min="0" placeholder="自动使用预测 OA"></div></div>
+<div class="cards"><div class="card"><div class="k">首付总额</div><div class="v" id="down">S$0</div></div><div class="card"><div class="k">BSD 买方印花税</div><div class="v" id="bsd">S$0</div></div><div class="card"><div class="k">ABSD 额外买方印花税</div><div class="v" id="absd">S$0</div></div><div class="card"><div class="k">装修及其他费用</div><div class="v" id="other">S$0</div></div><div class="card main"><div class="k">预计买房总资金需求</div><div class="v" id="target">S$0</div></div><div class="card"><div class="k">最低现金首付（按 5% 估算）</div><div class="v" id="minCash">S$0</div></div><div class="card"><div class="k">预测期末现金 + 可用 OA</div><div class="v" id="houseFunds">S$0</div></div><div class="card"><div class="k">资金缺口</div><div class="v" id="gap">S$0</div></div></div>
+<div class="cards"><div class="card main"><div class="k">按当前计划预计达标月份</div><div class="v" id="goalMonth">—</div></div><div class="card"><div class="k">预计需要时间</div><div class="v" id="timeToGoal">—</div></div></div><p id="houseProjection" class="small"></p>
+<div class="note">买房预算为规划估算。实际可用 CPF OA、贷款额度、最低现金首付及 BSD/ABSD，需按购房时政策和产权情况核实。</div>
+</section>
+<section class="panel" id="p3">
+<h2 class="section">家庭成员信息与 CPF 设置</h2><p class="small">输入基本资料后，系统会按预测月份自动判断 PR 年限、年龄档及 CPF OA 分配。CPF 缴纳方案默认 G/G（渐进式），如已获批较高缴纳比例可调整。</p>
+<div id="memberInfo"></div><div class="actions"><button class="btn" id="addMember">添加家庭成员</button></div>
+<div class="note">CPF 自动估算以 2027 年私营企业员工规则为基准：普通工资（OW）每月上限 S$8,000；按基本月薪估算（当前公式适用于月薪高于 S$750 的情况），不包括奖金等 Additional Wages。预测暂不计 CPF 利息、工资变化、奖金对应的 CPF 及特殊工资上限情形。请以 CPF Board 实际计算结果为准。</div>
+</section>
+</main></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), money=n=>'S$'+Math.round(n||0).toLocaleString('en-SG'), val=id=>Math.max(0,Number($(id).value)||0);
+let members=[],txs=[],seq=1;
+const today=new Date();$('txDate').value=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+const mi=s=>{if(!/^\d{4}-\d{2}$/.test(s||''))return null;let [y,m]=s.split('-').map(Number);return y*12+m-1}, ml=i=>`${Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function memberName(id){return members.find(m=>m.id===id)?.name||'未指定'}
+function monthAge(dob,idx){if(!dob)return 35;let d=new Date(dob+'T00:00:00'), y=Math.floor(idx/12),m=idx%12+1;let age=y-d.getFullYear();if(m<=d.getMonth()+1)age--;return Math.max(0,age)}
+function sprYear(m,idx){if(m.status!=='pr'||!m.prDate)return 0;let d=new Date(m.prDate+'T00:00:00'), y=Math.floor(idx/12),mo=idx%12+1;let firstAnnYear=d.getFullYear()+1,annMonth=d.getMonth()+1;let monthNum=y*12+mo-1, firstEnd=(firstAnnYear*12+annMonth-1);let secondEnd=((d.getFullYear()+2)*12+annMonth-1);if(monthNum<=firstEnd)return 1;if(monthNum<=secondEnd)return 2;return 3}
+function cpfRates(age,year,scheme){
+ // 2027 rate pairs: total contribution %, employee share %. Values for private-sector employees.
+ // monthAge() represents age at the start of the calendar month. CPF moves
+ // to the next age band from the month after the birthday month, so thresholds
+ // are exclusive (e.g. age marker 55 means 'Above 55' for that month).
+ const band=age<55?0:age<60?1:age<65?2:age<70?3:4;
+ const full=[[37,20],[35.5,19],[26,13],[16.5,7.5],[12.5,5]][band];
+ const gg1=[[9,5],[9,5],[8.5,5],[8.5,5],[8.5,5]][band];
+ const gg2=[[24,15],[18.5,12.5],[11,7.5],[8.5,5],[8.5,5]][band];
+ const fg1=[[22,5],[21.5,5],[18,5],[14,5],[12.5,5]][band];
+ // 2nd-year F/G: full employer share + graduated employee share. 55-and-below = 32% total, 15% employee.
+ const fg2=[[32,15],[28.5,12.5],[20,7.5],[16.5,5],[12.5,5]][band];
+ if(year===3||year===0)return full;
+ if(scheme==='FF')return full;
+ if(scheme==='FG')return year===1?fg1:fg2;
+ return year===1?gg1:gg2;
+}
+function cpfEstimate(m,idx){if(m.status!=='pr'||!m.prDate||!m.dob||!m.salary)return {total:0,employee:0,employer:0,oa:0,year:0,rate:0};let year=sprYear(m,idx),age=monthAge(m.dob,idx),[tot,emp]=cpfRates(age,year,m.scheme||'GG'),ow=Math.min(Number(m.salary)||0,8000);if(ow<=50)return {total:0,employee:0,employer:0,oa:0,year,rate:tot};let total=Math.round(ow*tot/100),employee=Math.floor(ow*emp/100),employer=total-employee;
+ // 2027 allocation: compute MA first, then SA/RA; OA receives the remainder.
+ // Age-band transition takes effect in the month after the birthday month.
+ let maRatio,saRatio;
+ if(age<35){maRatio=.2162;saRatio=.1621;}
+ else if(age<45){maRatio=.2432;saRatio=.1891;}
+ else if(age<50){maRatio=.2702;saRatio=.2162;}
+ else if(age<55){maRatio=.2837;saRatio=.3108;}
+ else if(age<60){maRatio=.2957;saRatio=.3661;}
+ else if(age<65){maRatio=.4038;saRatio=.4615;}
+ else if(age<70){maRatio=.6363;saRatio=.303;}
+ else {maRatio=.84;saRatio=.08;}
+ const ma=Math.round(total*maRatio*100)/100;
+ const sa=Math.round(total*saRatio*100)/100;
+ const oa=Math.round((total-ma-sa)*100)/100;
+ return {total,employee,employer,oa,ma,sa,year,rate:tot,age};}
+function renderMemberInfo(){let root=$('memberInfo');root.innerHTML=members.map(m=>{let current=mi($('forecastStart').value)||mi('2027-01')||0,cpf=cpfEstimate(m,current);return `<div class="member"><div class="memberhead"><strong>${esc(m.name||'未命名成员')}</strong><button class="btn danger" data-remove="${m.id}">删除成员</button></div><div class="grid"><div class="field"><label>成员姓名</label><input data-id="${m.id}" data-k="name" value="${esc(m.name)}"></div><div class="field"><label>身份情况</label><select data-id="${m.id}" data-k="status"><option value="pr" ${m.status==='pr'?'selected':''}>PR</option><option value="foreigner" ${m.status!=='pr'?'selected':''}>外国人</option></select></div><div class="field"><label>出生日期</label><input type="date" data-id="${m.id}" data-k="dob" value="${m.dob||''}"></div><div class="field"><label>基本月薪（S$）</label><input type="number" min="0" data-id="${m.id}" data-k="salary" value="${m.salary||0}"></div><div class="field"><label>PR 生效日期（Entry Permit）</label><input type="date" data-id="${m.id}" data-k="prDate" value="${m.prDate||''}" ${m.status==='pr'?'':'disabled'}></div><div class="field"><label>PR CPF 缴纳方案</label><select data-id="${m.id}" data-k="scheme" ${m.status==='pr'?'':'disabled'}><option value="GG" ${(m.scheme||'GG')==='GG'?'selected':''}>G/G 渐进式（默认）</option><option value="FG" ${m.scheme==='FG'?'selected':''}>F/G 雇主全额、员工渐进式</option><option value="FF" ${m.scheme==='FF'?'selected':''}>F/F 双方全额</option></select></div><div class="field"><label>每月现金净储蓄（S$）</label><input type="number" min="0" data-id="${m.id}" data-k="cash" value="${m.cash||0}"></div><div class="field"><label>年度奖金实际存下（现金 S$）</label><input type="number" min="0" data-id="${m.id}" data-k="bonus" value="${m.bonus||0}"></div><div class="field"><label>奖金存入月份</label><select data-id="${m.id}" data-k="bonusMonth">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${m.bonusMonth===i+1?'selected':''}>${i+1}月</option>`).join('')}</select></div></div><div class="small" style="margin-top:10px">${m.status==='pr'&&m.dob&&m.prDate&&m.salary?`按预测起始月估算：PR 第 ${cpf.year} 年；CPF 总供款 ${money(cpf.total)}（雇主 ${money(cpf.employer)} + 员工 ${money(cpf.employee)}）；预计 OA 入账 ${money(cpf.oa)} / 月。`:'填写出生日期、工资及 PR 日期后，将自动显示 CPF 估算。'}</div></div>`}).join('')||'<p class="muted">请添加家庭成员。</p>';
+ root.querySelectorAll('[data-k]').forEach(el=>{el.onchange=()=>{let m=members.find(x=>x.id===+el.dataset.id),k=el.dataset.k;m[k]=['name','status','dob','prDate','scheme'].includes(k)?el.value:Number(el.value)||0;if(k==='status'&&m.status!=='pr')m.prDate='';renderAll();renderMemberInfo();persist()}});
+ root.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{members=members.filter(m=>m.id!==+b.dataset.remove);txs=txs.filter(t=>t.memberId!==+b.dataset.remove);renderAll();renderMemberInfo();persist()});}
+function renderMemberOptions(){let opts=members.map(m=>`<option value="${m.id}">${esc(m.name)}${m.status==='pr'?'（PR）':'（外国人）'}</option>`).join('');$('txMember').innerHTML=opts||'<option value="">请先添加成员</option>';$('txMember').disabled=!members.length}
+function oaInputs(){let pr=members.filter(m=>m.status==='pr');$('oaInputs').innerHTML=pr.map(m=>`<div class="field"><label>${esc(m.name)} CPF OA（S$）</label><input type="number" min="0" data-oa-id="${m.id}" value="${m.oaNow||0}"></div>`).join('')||'<div class="field"><label>家庭 CPF OA</label><input disabled value="无 PR 成员"></div>';$('oaInputs').querySelectorAll('[data-oa-id]').forEach(el=>el.oninput=()=>{let m=members.find(x=>x.id===+el.dataset.oaId);m.oaNow=Number(el.value)||0;renderAll();persist()})}
+function balances(){let cash=val('cashNow')+txs.filter(t=>t.account==='cash').reduce((a,t)=>a+t.amount,0),oa=members.reduce((a,m)=>a+(m.status==='pr'?(m.oaNow||0):0),0)+txs.filter(t=>t.account==='oa').reduce((a,t)=>a+t.amount,0);return {cash,oa}}
+function renderTx(){let root=$('txRows');root.innerHTML=txs.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(memberName(t.memberId))}</td><td>${t.account==='cash'?'现金':'CPF OA'}</td><td>${money(t.amount)}</td><td>${esc(t.note||'—')}</td><td><button class="btn danger" data-del="${t.id}">删除</button></td></tr>`).join('')||'<tr><td colspan="6" class="muted">暂无记录</td></tr>';root.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{txs=txs.filter(x=>x.id!==+b.dataset.del);renderAll();persist()})}
+function plan(){let s=mi($('forecastStart').value),e=mi($('forecastEnd').value),b=balances();if(s===null||e===null||e<s)return {valid:false,base:b};let cash=b.cash,oa=b.oa,series=[],cashAdded=0,oaAdded=0;for(let idx=s;idx<=e;idx++){let monthCash=0,monthOA=0;members.forEach(m=>{monthCash+=Number(m.cash)||0;if(m.bonusMonth===idx%12+1)monthCash+=Number(m.bonus)||0;monthOA+=cpfEstimate(m,idx).oa});cash+=monthCash;oa+=monthOA;cashAdded+=monthCash;oaAdded+=monthOA;series.push({idx,cash,oa,total:cash+oa})}return {valid:true,s,e,months:e-s+1,base:b,cashEnd:cash,oaEnd:oa,totalEnd:cash+oa,cashAdded,oaAdded,series}}
+function draw(p){let c=$('growthChart'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.font='14px Arial';ctx.fillStyle='#667085';if(!p.valid){ctx.fillText('请检查起止月份',20,35);return}let vals=p.series,max=Math.max(1,...vals.map(x=>x.total)),left=80,right=25,top=25,bottom=45,px=i=>left+i*(w-left-right)/Math.max(1,vals.length-1),py=v=>h-bottom-v/max*(h-top-bottom);ctx.strokeStyle='#e5e9f0';for(let j=0;j<=4;j++){let y=top+j*(h-top-bottom)/4;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-right,y);ctx.stroke();ctx.fillStyle='#667085';ctx.fillText(money(max*(1-j/4)),5,y+4)}function line(key,color){ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(px(i),py(v[key])):ctx.moveTo(px(i),py(v[key])));ctx.stroke()}line('cash','#2457d6');line('oa','#087a50');line('total','#8b5cf6');ctx.fillStyle='#344054';ctx.fillText('现金',left,h-12);ctx.fillStyle='#087a50';ctx.fillText('OA',left+75,h-12);ctx.fillStyle='#8b5cf6';ctx.fillText('总额',left+125,h-12);ctx.fillStyle='#667085';ctx.fillText(ml(p.s),left,h-28);ctx.fillText(ml(p.e),w-85,h-28)}
+function bsd(p){let n=0;for(let [cap,r] of [[180000,.01],[180000,.02],[640000,.03],[500000,.04],[1500000,.05],[Infinity,.06]]){if(p<=0)break;let x=Math.min(p,cap);n+=x*r;p-=x}return n}
+function house(p){let price=val('price'),down=price*(1-Math.min(75,val('ltv'))/100),duty=bsd(price),rates={pr1:.05,sc1:0,pr2:.30,sc2:.20,pr3:.35,sc3:.30,foreigner:.60},absd=price*rates[$('buyer').value],other=val('reno')+val('legal'),target=down+duty+absd+other,cash=p.valid?p.cashEnd:balances().cash,oa=p.valid?p.oaEnd:balances().oa,manual=$('oaUsable').value.trim()===''?null:val('oaUsable'),oaUse=Math.min(oa,manual===null?oa:manual),funds=cash+oaUse;
+ [['down',down],['bsd',duty],['absd',absd],['other',other],['target',target],['minCash',price*.05],['houseFunds',funds],['gap',Math.max(0,target-funds)]].forEach(([id,n])=>$(id).textContent=money(n));
+ // Find the first month from the actual opening balances, not from the
+ // forecast-end balances. This prevents double-counting the forecast period.
+ const opening=balances();
+ let start=mi($('forecastStart').value),found=null,c=opening.cash,o=opening.oa;
+ for(let j=0;j<600&&start!==null;j++){
+   let idx=start+j;
+   c+=members.reduce((a,m)=>a+(Number(m.cash)||0)+(m.bonusMonth===idx%12+1?(Number(m.bonus)||0):0),0);
+   o+=members.reduce((a,m)=>a+cpfEstimate(m,idx).oa,0);
+   let use=Math.min(o,manual===null?o:manual);
+   if(c+use>=target){found=idx;break}
+ }
+ let months=found===null?0:found-start+1;
+ $('goalMonth').textContent=found===null?'未能达到':ml(found);
+ $('timeToGoal').textContent=found===null?'未能达到':`${Math.floor(months/12)}年${months%12}个月`;
+ $('houseProjection').textContent=`${p.valid?'预测期间 '+ml(p.s)+' 至 '+ml(p.e)+'；':''}期末预计现金 ${money(cash)}、CPF OA ${money(oa)}。买房目标资金 ${money(target)}，${found===null?'按当前储蓄速度，600个月内仍未达到目标。':'预计于 '+ml(found)+' 达到目标。'}`
+}
+function renderAll(){oaInputs();renderMemberOptions();let b=balances();$('cashBalance').textContent=money(b.cash);$('oaBalance').textContent=money(b.oa);$('totalBalance').textContent=money(b.cash+b.oa);renderTx();let p=plan();$('projectCash').textContent=money(p.valid?p.cashEnd:b.cash);$('projectOA').textContent=money(p.valid?p.oaEnd:b.oa);$('projectTotal').textContent=money(p.valid?p.totalEnd:b.cash+b.oa);$('projectAdded').textContent=money(p.valid?p.cashAdded+p.oaAdded:0);$('forecastSummary').textContent=p.valid?`从 ${ml(p.s)} 到 ${ml(p.e)} 共 ${p.months} 个月：现金新增 ${money(p.cashAdded)}，自动计算 CPF OA 新增 ${money(p.oaAdded)}。`:'请填写有效的起始和结束月份。';draw(p);house(p)}
+function persist(){localStorage.setItem('familyHomePlanV5',JSON.stringify({cashNow:$('cashNow').value,members,txs,seq,inputs:Object.fromEntries(['forecastStart','forecastEnd','price','ltv','buyer','reno','legal','oaUsable'].map(k=>[k,$(k).value]))}))}
+function load(){try{let d=JSON.parse(localStorage.getItem('familyHomePlanV5')||localStorage.getItem('familyHomePlanV4')||localStorage.getItem('familyHomePlanV3')||'null');if(d){$('cashNow').value=d.cashNow??0;members=d.members||[];txs=d.txs||[];seq=d.seq||1;members.forEach(m=>{m.salary=m.salary??0;m.dob=m.dob||'';m.prDate=m.prDate||'';m.scheme=m.scheme||'GG';m.cash=m.cash||0;m.bonus=m.bonus||0;m.oaNow=m.oaNow||0});Object.entries(d.inputs||{}).forEach(([k,v])=>{if($(k))$(k).value=v})}}catch(e){}}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
+$('addMember').onclick=()=>{members.push({id:seq++,name:'新成员',status:'foreigner',dob:'',salary:0,prDate:'',scheme:'GG',cash:0,bonus:0,bonusMonth:4,oaNow:0});renderAll();renderMemberInfo();persist()};
+$('addTx').onclick=()=>{let amount=val('txAmount'),memberId=Number($('txMember').value);if(!amount){alert('请填写存款金额');return}if(!memberId){alert('请先在板块③添加家庭成员');return}let account=$('txAccount').value,m=members.find(x=>x.id===memberId);if(account==='oa'&&m.status!=='pr'){alert('只有 PR 成员可以记录 CPF OA');return}txs.push({id:Date.now(),date:$('txDate').value,account,memberId,amount,note:$('txNote').value});$('txAmount').value='';$('txNote').value='';renderAll();persist()};
+['cashNow','forecastStart','forecastEnd','price','ltv','buyer','reno','legal','oaUsable'].forEach(id=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{renderAll();if(id==='forecastStart')renderMemberInfo();persist()})));
+load();renderMemberInfo();renderAll();persist();
+
+// Local-only backup and restore. No data is sent to a server.
+const LOCAL_KEY='familyHomePlanV5';
+$('exportBackup').addEventListener('click',()=>{
+  const raw=localStorage.getItem(LOCAL_KEY);
+  if(!raw){alert('目前没有可备份的数据。');return;}
+  const blob=new Blob([JSON.stringify({app:'家庭存款与买房规划',version:7,exportedAt:new Date().toISOString(),data:JSON.parse(raw)},null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='家庭财务规划备份-'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+  $('backupStatus').textContent='备份文件已导出，请保存到安全位置。';
+});
+$('importBackupBtn').addEventListener('click',()=>$('importBackupFile').click());
+$('importBackupFile').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  try{
+    const obj=JSON.parse(await file.text());
+    const data=obj.data||obj;
+    if(!data||typeof data!=='object'||!Array.isArray(data.members)||!Array.isArray(data.txs))throw new Error('备份格式不正确');
+    if(!confirm('导入会覆盖当前本机保存的数据。确定继续吗？'))return;
+    localStorage.setItem(LOCAL_KEY,JSON.stringify(data));
+    location.reload();
+  }catch(err){alert('导入失败：'+err.message);}
+  finally{e.target.value='';}
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+
+})();
+</script></body></html>
